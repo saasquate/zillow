@@ -1,0 +1,66 @@
+[tool.poetry]
+name = "zillow"
+version = "0.1.0"
+description = "Alternativa local ao Willow AI — transcrição de voz para texto rodando 100% offline no WSL"
+authors = ["Vinicius"]
+readme = "README.md"
+packages = [{ include = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+
+# Áudio
+sounddevice = "^0.4.6"
+numpy = "^1.26.4"
+scipy = "^1.13.0"
+
+# Transcrição (Whisper local)
+faster-whisper = "^1.0.3"
+
+# Hotkeys globais
+pynput = "^1.7.6"
+
+# Injeção de texto
+pyperclip = "^1.8.2"
+pyautogui = "^0.9.54"
+
+# Comunicação com Ollama
+requests = "^2.31.0"
+
+# System Tray
+pystray = "^0.19.5"
+Pillow = "^10.3.0"
+
+# Utilitários
+keyboard = "^0.13.5"
+psutil = "^5.9.8"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2.0"
+pytest-cov = "^5.0.0"
+ruff = "^0.4.4"
+mypy = "^1.10.0"
+
+[tool.poetry.group.build.dependencies]
+pyinstaller = {version = "^6.6.0", python = ">=3.12,<3.15"}
+
+[tool.poetry.scripts]
+zillow = "main:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

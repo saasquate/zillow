@@ -1,0 +1,50 @@
+# Ambiente virtual
+.venv/
+
+# Poetry
+poetry.lock       # descomente abaixo se quiser commitar o lock file
+# !poetry.lock
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Logs do app
+zillow.log
+*.log
+
+# Configuração local do usuário (não commitar dados pessoais)
+config.json
+
+# Modelos de IA baixados (podem ser gigabytes)
+models/
+*.bin
+*.pt
+*.gguf
+
+# PyInstaller
+*.spec
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# WSL / Linux
+.DS_Store
+*~
+
+# Cobertura de testes
+.coverage
+htmlcov/
+.pytest_cache/
