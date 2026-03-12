@@ -16,6 +16,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "dtype": "int16",
         "silence_threshold": 500,
         "silence_duration": 1.5,
+        "device": None,
     },
     "whisper": {
         "model": "base",

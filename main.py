@@ -7,6 +7,7 @@ import threading
 
 from src.audio.recorder import AudioRecorder
 from src.transcription.whisper_engine import WhisperEngine
+from src.ui.settings import SettingsDialog
 from src.ui.tray import TrayApp
 from src.utils.config import Config
 from src.utils.hotkey import HotkeyManager
@@ -35,7 +36,7 @@ class ZillowApp:
         self._recorder = AudioRecorder(self._config)
         self._whisper = WhisperEngine(self._config)
         self._injector = TextInjector(self._config)
-        self._tray = TrayApp(on_quit=self.stop)
+        self._tray = TrayApp(on_quit=self.stop, on_settings=self._open_settings)
         self._hotkey = HotkeyManager(self._config)
         self._stop_event = threading.Event()
 
@@ -72,6 +73,31 @@ class ZillowApp:
         self._hotkey.stop()
         self._tray.stop()
         self._stop_event.set()
+
+    # ------------------------------------------------------------------
+    # Configurações
+    # ------------------------------------------------------------------
+
+    def _open_settings(self) -> None:
+        """Abre a janela de configurações."""
+        dialog = SettingsDialog(self._config, on_saved=self._apply_settings)
+        dialog.open()
+
+    def _apply_settings(self) -> None:
+        """Aplica as configurações salvas reiniciando os componentes afetados."""
+        logger.info("Aplicando novas configurações...")
+
+        # Reinicia o HotkeyManager com a nova hotkey
+        self._hotkey.stop()
+        self._hotkey = HotkeyManager(self._config)
+        self._hotkey.start(
+            on_press=self._on_hotkey_press,
+            on_release=self._on_hotkey_release,
+        )
+
+        hotkey_name = self._config.get("hotkey", "ctrl_r")
+        logger.info("Hotkey atualizada: [%s]", hotkey_name)
+        self._tray.notify("Zillow", f"Configurações salvas. Hotkey: [{hotkey_name}]")
 
     # ------------------------------------------------------------------
     # Callbacks da hotkey

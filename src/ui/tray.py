@@ -10,6 +10,7 @@ from pystray import Icon, Menu, MenuItem
 logger = logging.getLogger(__name__)
 
 OnQuitCallback = Callable[[], None]
+OnSettingsCallback = Callable[[], None]
 
 
 def _build_icon(size: int = 64, recording: bool = False) -> Image.Image:
@@ -33,8 +34,13 @@ class TrayApp:
     opção de sair. Roda em thread daemon separada.
     """
 
-    def __init__(self, on_quit: OnQuitCallback | None = None) -> None:
+    def __init__(
+        self,
+        on_quit: OnQuitCallback | None = None,
+        on_settings: OnSettingsCallback | None = None,
+    ) -> None:
         self._on_quit = on_quit
+        self._on_settings = on_settings
         self._icon: Icon | None = None
         self._thread: threading.Thread | None = None
         self._recording = False
@@ -102,6 +108,8 @@ class TrayApp:
         menu = Menu(
             MenuItem("Zillow", None, enabled=False),
             Menu.SEPARATOR,
+            MenuItem("Configurações", self._handle_settings),
+            Menu.SEPARATOR,
             MenuItem("Sair", self._handle_quit),
         )
         return Icon(
@@ -110,6 +118,15 @@ class TrayApp:
             title="Zillow",
             menu=menu,
         )
+
+    def _handle_settings(self, icon: Icon, item: MenuItem) -> None:
+        """Callback do menu 'Configurações'."""
+        logger.info("Abrindo configurações via menu do tray")
+        if self._on_settings is not None:
+            try:
+                self._on_settings()
+            except Exception as e:
+                logger.error("Erro no callback on_settings: %s", e)
 
     def _handle_quit(self, icon: Icon, item: MenuItem) -> None:
         """Callback do menu 'Sair'."""

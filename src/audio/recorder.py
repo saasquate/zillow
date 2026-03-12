@@ -29,6 +29,7 @@ class AudioRecorder:
         self._channels: int = config.get("audio.channels", 1)
         self._silence_threshold: int = config.get("audio.silence_threshold", 500)
         self._silence_duration: float = config.get("audio.silence_duration", 1.5)
+        self._device: int | None = config.get("audio.device", None)
 
         self._frames: list[np.ndarray] = []
         self._lock = threading.Lock()
@@ -75,6 +76,7 @@ class AudioRecorder:
                 dtype="int16",
                 blocksize=1024,
                 callback=self._audio_callback,
+                device=self._device,
             )
             self._stream.start()
             logger.info("Gravação iniciada (sample_rate=%d Hz)", self._sample_rate)
